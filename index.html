@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orçamento Papelaria</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#e4007c">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orçamento">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: alegre e prático, balcão de papelaria, rápido de usar no celular.
+IDEA: um bloquinho de pedido de papelaria — itens ticados com quantidade, total somando embaixo.
+PICTURE: a própria lista de serviços com contadores, e a barra de total fixa.
+COLOUR and TYPE: cores CMYK da logo AJ Design Gráfica: magenta dominante, ciano de apoio, amarelo de acento, preto no texto; Baloo 2 + Nunito.
+LAYOUT: cabeçalho framboesa com abas, categorias em blocos, barra de total fixa no rodapé, tela de orçamento e tela de ajustes.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#1a1216);--card:light-dark(#fff,#261b20);--ink:light-dark(#2a1a21,#f6ecef);--mut:light-dark(#7d6670,#bfa8b2);--line:light-dark(#efe3e7,#3a2a31);--rasp:#e4007c;--rasp2:light-dark(#fde4f1,#4a1532);--cy:#00a0e3;--yel:#ffe500;--grn:#1fa855}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+header{background:#fff;color:#111;padding:14px max(4vw,14px) 0;position:relative}
+header::after{content:'';display:block;height:6px;margin:0 calc(-1*max(4vw,14px));background:linear-gradient(90deg,var(--cy) 0 25%,var(--rasp) 25% 50%,var(--yel) 50% 75%,#111 75%)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.brand img{width:76px;height:76px;flex:none;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header h1{font-size:28px;color:#111}
+header p{margin:2px 0 0;color:#555;font-size:14px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;border:0;border-radius:14px 14px 0 0;padding:12px 8px;font:800 15px Nunito,sans-serif;background:#f1f1f1;color:#333;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--rasp);color:#fff}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,14px)}
+.view{display:none}.view.on{display:block}
+.search{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-bottom:10px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:700 14px Nunito,sans-serif;cursor:pointer;min-height:40px}
+.chips button.on{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.cat{background:var(--card);border-radius:18px;margin:12px 0;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.cat h2{font-size:19px;padding:12px 14px 6px;color:var(--rasp);border-left:5px solid var(--cy)}
+.cat:nth-child(3n+2) h2{border-color:var(--rasp)}.cat:nth-child(3n) h2{border-color:var(--yel)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.it.sel{background:var(--rasp2)}
+.it .nm{flex:1;font-weight:700;line-height:1.25}
+.it .pr{display:block;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.step button{width:40px;height:40px;border-radius:12px;border:0;font:800 20px Nunito,sans-serif;cursor:pointer;background:var(--line);color:var(--ink)}
+.step button.plus{background:var(--cy);color:#fff}
+.step input{width:52px;height:40px;text-align:center;font:800 16px Nunito,sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:4px solid var(--cy);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:5}
+.bar .tt{flex:1}.bar small{display:block;color:var(--mut);font-size:13px}
+.bar b{font:800 26px "Baloo 2",sans-serif;white-space:nowrap}
+.btn{border:0;border-radius:14px;padding:12px 18px;font:800 16px Nunito,sans-serif;cursor:pointer;min-height:48px;background:var(--rasp);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.wa{background:var(--grn)}.btn.ghost{background:var(--line);color:var(--ink)}
+.btn.sm{padding:8px 12px;min-height:40px;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0}
+label{display:block;font-weight:700;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.f{width:100%;font:16px Nunito,sans-serif;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+.n{text-align:right;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--yel);color:#2a1a21;border-radius:14px;padding:12px 14px;margin-top:12px}
+.total b{font:800 30px "Baloo 2",sans-serif}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts .btn{flex:1 1 180px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.pix{border:2px dashed var(--cy);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:15px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px;gap:6px;padding:8px 14px;border-top:1px solid var(--line);align-items:center}
+.ed input{font:16px Nunito,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.ed .del{height:40px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-size:18px;cursor:pointer}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:6px;padding:10px 14px;border-top:1px dashed var(--line);background:var(--rasp2)}
+.add input{font:16px Nunito,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#2a1a21;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:13px;color:var(--mut)}
+.sync{font-size:12px;color:#555;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row .btn{flex:1 1 150px}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);margin-top:8px}.chk input{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:420px){.ed,.add{grid-template-columns:minmax(0,1fr) 84px 40px}.add .btn{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/icon-192.png" alt="Logo AJ Design Gráfica"><div><h1 id="lojaNome">Papelaria</h1><p>Orçamento rápido para clientes</p><p class="sync" id="sync">Carregando…</p></div></div>
+  <nav class="tabs">
+    <button data-v="itens" class="on">Serviços</button>
+    <button data-v="orc">Orçamento</button>
+    <button data-v="cfg">Ajustes</button>
+  </nav>
+</header>
+<main>
+  <section id="v-itens" class="view on">
+    <input id="q" class="search" type="search" placeholder="Buscar serviço…" aria-label="Buscar serviço">
+    <div id="chips" class="chips"></div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="v-orc" class="view">
+    <div class="card">
+      <label for="cli">Nome do cliente</label>
+      <input id="cli" class="f" placeholder="Ex.: Maria">
+      <label for="tel">WhatsApp do cliente (opcional)</label>
+      <input id="tel" class="f" inputmode="tel" placeholder="(85) 99999-9999">
+      <label for="desc">Desconto em R$ (opcional)</label>
+      <input id="desc" class="f" inputmode="decimal" placeholder="0,00">
+    </div>
+    <div class="card" id="resumo"></div>
+  </section>
+
+  <section id="v-cfg" class="view">
+    <div class="card">
+      <h2 style="font-size:22px">Dados do Pix</h2>
+      <label for="cLoja">Nome da papelaria</label>
+      <input id="cLoja" class="f">
+      <label for="cPix">Chave Pix</label>
+      <input id="cPix" class="f" placeholder="CPF, telefone, e-mail ou chave aleatória">
+      <label for="cTit">Nome do titular</label>
+      <input id="cTit" class="f" placeholder="Nome que aparece no Pix">
+      <label for="cBanco">Banco (opcional)</label>
+      <input id="cBanco" class="f">
+    </div>
+    <div class="card" style="padding:16px 0">
+      <h2 style="font-size:22px;padding:0 16px">Serviços e preços</h2>
+      <p class="note" style="padding:0 16px">Altere nomes e preços, apague com ✕ ou adicione serviços novos no fim de cada grupo.</p>
+      <div id="editor"></div>
+      <div class="add" style="margin-top:8px">
+        <input id="novaCat" placeholder="Nome de um grupo novo" aria-label="Nome de um grupo novo">
+        <span></span>
+        <button class="btn sm" id="addCat">+ Grupo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:22px">Senha de administrador</h2>
+      <p class="note" id="senhaInfo">Necessária para salvar alterações na nuvem.</p>
+      <label for="senha" id="senhaLbl">Senha</label>
+      <input id="senha" class="f" type="password" autocomplete="current-password">
+      <label class="chk"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+    </div>
+    <div class="acts"><button class="btn" id="salvar">Salvar alterações</button></div>
+    <p class="note" id="salvoInfo"></p>
+    <div class="card">
+      <h2 style="font-size:22px">Backup</h2>
+      <p class="note">Cada vez que você salva, uma cópia fica guardada na nuvem (últimas 50). Você também pode baixar um arquivo e guardar no WhatsApp ou Drive.</p>
+      <div class="row">
+        <button class="btn ghost" id="baixar">Baixar backup</button>
+        <button class="btn ghost" id="restArq">Restaurar arquivo</button>
+        <button class="btn ghost" id="verNuvem">Backups na nuvem</button>
+      </div>
+      <input type="file" id="arq" accept=".json,application/json" hidden>
+      <div id="nuvem"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:22px">Trocar senha</h2>
+      <label for="novaSenha">Nova senha (mínimo 4)</label>
+      <input id="novaSenha" class="f" type="password" autocomplete="new-password">
+      <div class="row"><button class="btn ghost" id="trocar">Trocar senha</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="tt"><small id="qtdInfo">Nenhum item</small><b id="tot">R$ 0,00</b></div>
+  <button class="btn" id="verOrc">Ver orçamento</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="estado">{"loja":"Papelaria","pix":"","titular":"","banco":"","cats":[
+{"n":"Papéis e impressões","i":[["a1","Xerox preto e branco",0.5],["a2","Xerox colorido",1],["a3","Impressão preto e branco",1],["a4","Impressão colorida",2],["a5","Papel fosco (Offset)",3],["a6","Papel adesivo",5],["a7","Papel fotográfico 180g",7]]},
+{"n":"Plastificação","i":[["b1","Somente plastificação",8],["b2","Plastificação + papel preto e branco",9],["b3","Plastificação + papel colorido",10],["b4","Plastificação de CPF",4],["b5","Plastificação de RG",5]]},
+{"n":"Caixinhas e sacolinhas","i":[["c1","Caixinha de mimo pequena",2],["c2","Caixinha de mimo grande",3],["c3","Sacola pequena",3],["c4","Sacola grande",4],["c5","Mini sacola P",1.8],["c6","Mini sacola G",2.5]]},
+{"n":"Personalização interna (sacolas)","i":[["d1","Personalização sem tag",3.2],["d2","Personalização com tag",3.5]]},
+{"n":"Kits festa na mesa","i":[["e1","Kit festa na mesa básico",35],["e2","Kit festa na mesa premium",70]]},
+{"n":"Kits festa pega e monte","i":[["f1","Kit pega e monte básico",120],["f2","Kit pega e monte médio",150],["f3","Kit pega e monte completo",200]]},
+{"n":"Mimos de Natal","i":[["g1","Mimo básico (com 1 pirulito)",1],["g2","Mimo arvorezinha (com 2 Bis)",2],["g3","Mimo Papai Noel (com 1 Sonho de Valsa)",3]]},
+{"n":"Calendários","i":[["h1","Calendário 2027",7]]}
+]}</script>
+
+<script>
+{
+const SB='https://wvkbyxffupyxgbsptyrn.supabase.co',KEY='sb_publishable_NKeOq3XY4QGjRDxEJBzvUQ_mLLyokxI';
+const PADRAO=JSON.parse(document.getElementById('estado').textContent);
+let S=PADRAO,temSenha=false;
+try{const l=localStorage.getItem('papel_estado');if(l){const o=JSON.parse(l);if(o&&o.cats)S=o}}catch(e){}
+async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok){const m=(j&&j.message)||t;throw new Error(m)}return j}
+const erroTxt=e=>{const m=String(e&&e.message||e);if(m.includes('senha_errada'))return'Senha incorreta';if(m.includes('senha_curta'))return'A senha precisa ter pelo menos 4 caracteres';if(m.includes('Failed to fetch')||m.includes('NetworkError')||m.includes('Load failed'))return'Sem internet — tente de novo';return'Erro: '+m};
+const hora=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const setSync=t=>{$('sync').textContent=t};
+const cache=()=>{try{localStorage.setItem('papel_estado',JSON.stringify(S))}catch(e){}};
+const senhaGuardada=()=>{try{return localStorage.getItem('papel_senha')||''}catch(e){return''}};
+let Q={};try{Q=JSON.parse(localStorage.getItem('papel_qtd')||'{}')}catch(e){}
+let filtro='Todos',busca='';
+const $=id=>document.getElementById(id);
+const brl=v=>'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const num=s=>{s=String(s||'').trim().replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todos=()=>S.cats.flatMap(c=>c.i);
+const saveQ=()=>{try{localStorage.setItem('papel_qtd',JSON.stringify(Q))}catch(e){}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+
+function escolhidos(){return todos().filter(it=>Q[it[0]]>0).map(it=>({nm:it[1],p:it[2],q:Q[it[0]],sub:it[2]*Q[it[0]]}))}
+function totais(){const e=escolhidos();const bruto=e.reduce((a,x)=>a+x.sub,0);const d=Math.min(num($('desc').value),bruto);return{e,bruto,d,tot:bruto-d,qtd:e.reduce((a,x)=>a+x.q,0)}}
+
+function renderLista(){
+  $('lojaNome').textContent=S.loja||'Papelaria';
+  $('chips').innerHTML=['Todos',...S.cats.map(c=>c.n)].map(n=>`<button class="${n===filtro?'on':''}" data-c="${esc(n)}">${esc(n)}</button>`).join('');
+  const b=busca.toLowerCase();
+  const html=S.cats.filter(c=>filtro==='Todos'||c.n===filtro).map(c=>{
+    const its=c.i.filter(it=>!b||it[1].toLowerCase().includes(b));
+    if(!its.length)return'';
+    return `<div class="cat"><h2>${esc(c.n)}</h2>${its.map(it=>{const q=Q[it[0]]||0;return`<div class="it ${q?'sel':''}"><div class="nm">${esc(it[1])}<span class="pr">${brl(it[2])} cada${q?' · '+brl(it[2]*q):''}</span></div><div class="step"><button data-m="${it[0]}" aria-label="Diminuir">−</button><input data-q="${it[0]}" inputmode="numeric" value="${q||''}" placeholder="0" aria-label="Quantidade de ${esc(it[1])}"><button class="plus" data-p="${it[0]}" aria-label="Aumentar">+</button></div></div>`}).join('')}</div>`}).join('');
+  $('lista').innerHTML=html||'<p class="empty">Nenhum serviço encontrado.</p>';
+  renderBar();
+}
+function renderBar(){const t=totais();$('tot').textContent=brl(t.tot);$('qtdInfo').textContent=t.qtd?`${t.e.length} serviço(s) · ${t.qtd} unid.`:'Nenhum item'}
+
+function mensagem(){
+  const t=totais(),cli=$('cli').value.trim();
+  let m=`*${S.loja||'Papelaria'}* — Orçamento\n`;
+  if(cli)m+=`Cliente: ${cli}\n`;
+  m+='\n'+t.e.map(x=>`• ${x.q}x ${x.nm} (${brl(x.p)}) = ${brl(x.sub)}`).join('\n');
+  if(t.d>0)m+=`\n\nSubtotal: ${brl(t.bruto)}\nDesconto: -${brl(t.d)}`;
+  m+=`\n\n*TOTAL: ${brl(t.tot)}*`;
+  if(S.pix){m+=`\n\n💳 *Pagamento via Pix*\nChave: ${S.pix}`;if(S.titular)m+=`\nNome: ${S.titular}`;if(S.banco)m+=`\nBanco: ${S.banco}`}
+  m+='\n\nObrigada pela preferência! 💕';
+  return m;
+}
+function waLink(){let tel=$('tel').value.replace(/\D/g,'');if(tel&&tel.length<=11)tel='55'+tel;return`https://wa.me/${tel}?text=${encodeURIComponent(mensagem())}`}
+
+function renderOrc(){
+  const t=totais();
+  if(!t.e.length){$('resumo').innerHTML='<p class="empty">Nenhum serviço escolhido ainda.<br>Volte em <b>Serviços</b> e marque as quantidades.</p>';return}
+  $('resumo').innerHTML=`<table><thead><tr><th>Serviço</th><th class="n">Qtd</th><th class="n">Subtotal</th></tr></thead><tbody>${t.e.map(x=>`<tr><td>${esc(x.nm)}<div class="note">${brl(x.p)} cada</div></td><td class="n">${x.q}</td><td class="n">${brl(x.sub)}</td></tr>`).join('')}</tbody></table>
+  ${t.d>0?`<p class="note" style="text-align:right;margin:8px 0 0">Subtotal ${brl(t.bruto)} · desconto −${brl(t.d)}</p>`:''}
+  <div class="total"><span>Total</span><b>${brl(t.tot)}</b></div>
+  ${S.pix?`<div class="pix"><b>Pix:</b> ${esc(S.pix)}${S.titular?`<br><b>Nome:</b> ${esc(S.titular)}`:''}</div>`:`<div class="pix">Chave Pix ainda não cadastrada. Coloque em <b>Ajustes</b>.</div>`}
+  <div class="acts"><a class="btn wa" id="wa" href="${waLink()}" target="_blank" rel="noopener">Enviar no WhatsApp</a><button class="btn ghost" id="copiar">Copiar texto</button><button class="btn ghost" id="limpar">Novo orçamento</button></div>`;
+}
+
+function renderCfg(){
+  $('cLoja').value=S.loja||'';$('cPix').value=S.pix||'';$('cTit').value=S.titular||'';$('cBanco').value=S.banco||'';
+  $('editor').innerHTML=S.cats.map((c,ci)=>`<div class="cat" style="margin:12px 10px;border:1px solid var(--line)"><div class="ed" style="border-top:0"><input data-cn="${ci}" value="${esc(c.n)}" style="font-weight:800;color:var(--rasp)" aria-label="Nome do grupo"><span class="note" style="text-align:center">grupo</span><button class="del" data-dc="${ci}" aria-label="Apagar grupo">✕</button></div>
+  ${c.i.map((it,ii)=>`<div class="ed"><input data-en="${ci}-${ii}" value="${esc(it[1])}" aria-label="Nome do serviço"><input data-ep="${ci}-${ii}" inputmode="decimal" value="${it[2].toFixed(2).replace('.',',')}" aria-label="Preço"><button class="del" data-di="${ci}-${ii}" aria-label="Apagar serviço">✕</button></div>`).join('')}
+  <div class="add"><input data-an="${ci}" placeholder="Novo serviço" aria-label="Nome do novo serviço"><input data-ap="${ci}" inputmode="decimal" placeholder="Preço" aria-label="Preço do novo serviço"><button class="btn sm" data-add="${ci}">+ Adicionar</button></div></div>`).join('');
+}
+function lerCfg(){
+  S.loja=$('cLoja').value.trim()||'Papelaria';S.pix=$('cPix').value.trim();S.titular=$('cTit').value.trim();S.banco=$('cBanco').value.trim();
+  document.querySelectorAll('[data-cn]').forEach(el=>S.cats[+el.dataset.cn].n=el.value.trim()||'Sem nome');
+  document.querySelectorAll('[data-en]').forEach(el=>{const[a,b]=el.dataset.en.split('-');S.cats[a].i[b][1]=el.value.trim()||'Sem nome'});
+  document.querySelectorAll('[data-ep]').forEach(el=>{const[a,b]=el.dataset.ep.split('-');S.cats[a].i[b][2]=num(el.value)});
+}
+
+function show(v){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(v==='itens')renderLista();if(v==='orc')renderOrc();if(v==='cfg'){renderCfg();renderSenha()}$('verOrc').style.display=v==='orc'?'none':'';scrollTo(0,0)}
+
+function setQ(id,q){q=Math.max(0,Math.min(99999,Math.floor(q)||0));if(q)Q[id]=q;else delete Q[id];saveQ()}
+
+function senhaAtual(){return $('senha').value||senhaGuardada()}
+function renderSenha(){$('senhaLbl').textContent=temSenha?'Senha':'Crie uma senha (mínimo 4 caracteres)';$('senhaInfo').textContent=temSenha?'Necessária para salvar alterações na nuvem.':'Primeiro acesso: a senha que você criar aqui será pedida nas próximas alterações.';if(!$('senha').value)$('senha').value=senhaGuardada()}
+async function carregar(){
+  try{const r=await rpc('papelaria_get');temSenha=!!(r&&r.tem_senha);
+    if(r&&r.data&&r.data.cats){S=r.data;cache();setSync('☁️ Sincronizado · atualizado em '+hora(r.updated_at))}else setSync('☁️ Conectado · tabela padrão (ainda não salva)');
+    renderAtual()}
+  catch(e){setSync('📴 Sem conexão · usando cópia deste aparelho')}
+}
+function renderAtual(){const v=document.querySelector('.tabs button.on').dataset.v;if(v==='cfg'){renderCfg();renderSenha()}else if(v==='orc')renderOrc();else renderLista()}
+async function enviar(data,msgOk){
+  const senha=senhaAtual();if(!senha){toast(temSenha?'Digite a senha':'Crie uma senha');$('senha').focus();return false}
+  const b=$('salvar');b.disabled=true;b.textContent='Salvando…';
+  try{const t=await rpc('papelaria_salvar',{p_senha:senha,p_data:data});S=data;cache();temSenha=true;
+    try{if($('lembrar').checked)localStorage.setItem('papel_senha',senha);else localStorage.removeItem('papel_senha')}catch(e){}
+    setSync('☁️ Sincronizado · atualizado em '+hora(t));$('salvoInfo').textContent='Salvo na nuvem em '+hora(t)+'.';toast(msgOk||'Salvo na nuvem ✓');return true}
+  catch(e){const m=erroTxt(e);toast(m);if(m==='Senha incorreta'){try{localStorage.removeItem('papel_senha')}catch(_){}}$('salvoInfo').textContent=m;return false}
+  finally{b.disabled=false;b.textContent='Salvar alterações'}
+}
+async function salvar(){lerCfg();if(await enviar(JSON.parse(JSON.stringify(S))))renderCfg()}
+function baixar(){lerCfg();const d=new Date(),nome=`backup-papelaria-${d.toISOString().slice(0,10)}.json`;
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup baixado ✓')}
+async function restaurarDados(d,origem){if(!d||!Array.isArray(d.cats)){toast('Arquivo de backup inválido');return}
+  const ok=await enviar(d,'Backup restaurado ✓');if(ok){renderCfg();$('nuvem').innerHTML=''}else{toast('Não restaurado: '+($('salvoInfo').textContent||''))}}
+async function verNuvem(){const senha=senhaAtual();if(!senha){toast('Digite a senha primeiro');$('senha').focus();return}
+  $('nuvem').innerHTML='<p class="note">Carregando…</p>';
+  try{const l=await rpc('papelaria_backups_listar',{p_senha:senha});
+    $('nuvem').innerHTML=l&&l.length?'<div style="margin-top:10px">'+l.map(b=>`<div class="bk"><span>${hora(b.criado_em)} · ${b.servicos} serviços</span><button class="btn sm ghost" data-bk="${b.id}">Restaurar</button></div>`).join('')+'</div>':'<p class="note">Nenhum backup ainda. Salve uma vez para criar o primeiro.</p>'}
+  catch(e){$('nuvem').innerHTML='<p class="note">'+esc(erroTxt(e))+'</p>'}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('verOrc').addEventListener('click',()=>show('orc'));
+$('q').addEventListener('input',e=>{busca=e.target.value;renderLista()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filtro=b.dataset.c;renderLista()}});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p)setQ(b.dataset.p,(Q[b.dataset.p]||0)+1);if(b.dataset.m)setQ(b.dataset.m,(Q[b.dataset.m]||0)-1);renderLista()});
+$('lista').addEventListener('change',e=>{const i=e.target.closest('[data-q]');if(i){setQ(i.dataset.q,num(i.value));renderLista()}});
+$('lista').addEventListener('input',e=>{const i=e.target.closest('[data-q]');if(i){setQ(i.dataset.q,num(i.value));renderBar()}});
+['cli','tel','desc'].forEach(id=>$(id).addEventListener('input',()=>{renderBar();const w=$('wa');if(w)w.href=waLink();if(id==='desc')renderOrc()}));
+$('resumo').addEventListener('click',async e=>{
+  if(e.target.id==='copiar'){try{await navigator.clipboard.writeText(mensagem());toast('Texto copiado ✓')}catch(err){toast('Não foi possível copiar')}}
+  if(e.target.id==='limpar'){Q={};saveQ();$('cli').value='';$('tel').value='';$('desc').value='';renderBar();renderOrc();toast('Pronto para um novo orçamento')}
+});
+$('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lerCfg();
+  if(b.dataset.add){const ci=+b.dataset.add,n=document.querySelector(`[data-an="${ci}"]`).value.trim(),p=num(document.querySelector(`[data-ap="${ci}"]`).value);
+    if(!n){toast('Digite o nome do serviço');return}S.cats[ci].i.push(['x'+Date.now().toString(36),n,p]);renderCfg();toast('Adicionado — toque em Salvar')}
+  if(b.dataset.di){const[a,i]=b.dataset.di.split('-');const it=S.cats[a].i[i];if(b.dataset.ok){S.cats[a].i.splice(i,1);delete Q[it[0]];saveQ();renderCfg();toast('Apagado — toque em Salvar')}else{b.dataset.ok=1;b.textContent='?';b.style.background='var(--rasp)';b.style.color='#fff';toast('Toque de novo para apagar')}}
+  if(b.dataset.dc){const ci=+b.dataset.dc;if(b.dataset.ok){S.cats.splice(ci,1);renderCfg();toast('Grupo apagado — toque em Salvar')}else{b.dataset.ok=1;b.textContent='?';b.style.background='var(--rasp)';b.style.color='#fff';toast('Toque de novo para apagar o grupo inteiro')}}
+});
+$('addCat').addEventListener('click',()=>{lerCfg();const n=$('novaCat').value.trim();if(!n){toast('Digite o nome do grupo');return}S.cats.push({n,i:[]});$('novaCat').value='';renderCfg();toast('Grupo criado — adicione serviços nele')});
+$('salvar').addEventListener('click',salvar);
+$('baixar').addEventListener('click',baixar);
+$('restArq').addEventListener('click',()=>$('arq').click());
+$('arq').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());await restaurarDados(d)}catch(err){toast('Arquivo de backup inválido')}});
+$('verNuvem').addEventListener('click',verNuvem);
+$('nuvem').addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?';return}
+  try{const d=await rpc('papelaria_backup_obter',{p_senha:senhaAtual(),p_id:+b.dataset.bk});await restaurarDados(d)}catch(err){toast(erroTxt(err))}});
+$('trocar').addEventListener('click',async()=>{const n=$('novaSenha').value;if(n.length<4){toast('A nova senha precisa ter pelo menos 4 caracteres');return}
+  try{await rpc('papelaria_trocar_senha',{p_atual:senhaAtual(),p_nova:n});temSenha=true;$('senha').value=n;$('novaSenha').value='';try{if($('lembrar').checked)localStorage.setItem('papel_senha',n)}catch(_){}renderSenha();toast('Senha trocada ✓')}catch(err){toast(erroTxt(err))}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+carregar();
+renderLista();
+}
+</script>
+</body>
+</html>
