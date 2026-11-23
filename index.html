@@ -81,6 +81,7 @@ th{font-size:13px;color:var(--mut)}
 .sync{font-size:12px;color:#555;margin:6px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row .btn{flex:1 1 150px}
 .bk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lnk{background:none;border:0;color:var(--cy);font:700 14px Nunito,sans-serif;padding:10px 0;cursor:pointer;min-height:44px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);margin-top:8px}.chk input{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:420px){.ed,.add{grid-template-columns:minmax(0,1fr) 84px 40px}.add .btn{grid-column:1/-1}}
@@ -115,6 +116,29 @@ th{font-size:13px;color:var(--mut)}
   </section>
 
   <section id="v-cfg" class="view">
+    <div class="card" id="conta">
+      <h2 style="font-size:22px">Conta</h2>
+      <div id="logado" hidden>
+        <p style="margin:8px 0 0">Conectado como <b id="contaEmail"></b></p>
+        <p class="note">Preços, serviços e Pix sincronizam com todos os aparelhos que entrarem nesta conta.</p>
+        <div class="row"><button class="btn ghost" id="sair">Sair da conta</button></div>
+      </div>
+      <form id="deslogado" autocomplete="on">
+        <p class="note">Entre para salvar na nuvem e sincronizar entre os celulares. Pode usar a mesma conta do Hinário.</p>
+        <label for="email">E-mail</label>
+        <input id="email" class="f" type="email" autocomplete="username" inputmode="email">
+        <label for="senha">Senha</label>
+        <input id="senha" class="f" type="password" autocomplete="current-password">
+        <div class="row"><button class="btn" id="entrar" type="submit">Entrar</button><button class="btn ghost" id="criar" type="button">Criar conta</button></div>
+        <button class="lnk" id="esqueci" type="button">Esqueci a senha</button>
+      </form>
+      <div id="novaSenhaBox" hidden>
+        <label for="novaSenha">Crie sua nova senha (mínimo 6)</label>
+        <input id="novaSenha" class="f" type="password" autocomplete="new-password">
+        <div class="row"><button class="btn" id="definirSenha" type="button">Salvar nova senha</button></div>
+      </div>
+      <p class="note" id="contaInfo"></p>
+    </div>
     <div class="card">
       <h2 style="font-size:22px">Dados do Pix</h2>
       <label for="cLoja">Nome da papelaria</label>
@@ -136,13 +160,6 @@ th{font-size:13px;color:var(--mut)}
         <button class="btn sm" id="addCat">+ Grupo</button>
       </div>
     </div>
-    <div class="card">
-      <h2 style="font-size:22px">Senha de administrador</h2>
-      <p class="note" id="senhaInfo">Necessária para salvar alterações na nuvem.</p>
-      <label for="senha" id="senhaLbl">Senha</label>
-      <input id="senha" class="f" type="password" autocomplete="current-password">
-      <label class="chk"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
-    </div>
     <div class="acts"><button class="btn" id="salvar">Salvar alterações</button></div>
     <p class="note" id="salvoInfo"></p>
     <div class="card">
@@ -155,12 +172,6 @@ th{font-size:13px;color:var(--mut)}
       </div>
       <input type="file" id="arq" accept=".json,application/json" hidden>
       <div id="nuvem"></div>
-    </div>
-    <div class="card">
-      <h2 style="font-size:22px">Trocar senha</h2>
-      <label for="novaSenha">Nova senha (mínimo 4)</label>
-      <input id="novaSenha" class="f" type="password" autocomplete="new-password">
-      <div class="row"><button class="btn ghost" id="trocar">Trocar senha</button></div>
     </div>
   </section>
 </main>
@@ -182,18 +193,19 @@ th{font-size:13px;color:var(--mut)}
 {"n":"Calendários","i":[["h1","Calendário 2027",7]]}
 ]}</script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 {
 const SB='https://wvkbyxffupyxgbsptyrn.supabase.co',KEY='sb_publishable_NKeOq3XY4QGjRDxEJBzvUQ_mLLyokxI';
 const PADRAO=JSON.parse(document.getElementById('estado').textContent);
-let S=PADRAO,temSenha=false;
+let S=PADRAO,user=null,bkCache=[];
 try{const l=localStorage.getItem('papel_estado');if(l){const o=JSON.parse(l);if(o&&o.cats)S=o}}catch(e){}
-async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok){const m=(j&&j.message)||t;throw new Error(m)}return j}
-const erroTxt=e=>{const m=String(e&&e.message||e);if(m.includes('senha_errada'))return'Senha incorreta';if(m.includes('senha_curta'))return'A senha precisa ter pelo menos 4 caracteres';if(m.includes('Failed to fetch')||m.includes('NetworkError')||m.includes('Load failed'))return'Sem internet — tente de novo';return'Erro: '+m};
+let sb=null;try{sb=window.supabase.createClient(SB,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){}
+const erroTxt=e=>{const m=String(e&&e.message||e);if(/Invalid login credentials/i.test(m))return'E-mail ou senha incorretos';if(/Email not confirmed/i.test(m))return'Confirme seu e-mail pelo link que enviamos e tente de novo';if(/already registered|already been registered/i.test(m))return'Este e-mail já tem conta — use Entrar';if(/Password should be/i.test(m))return'A senha precisa ter pelo menos 6 caracteres';if(/rate limit|security purposes/i.test(m))return'Muitas tentativas — aguarde um minuto';if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'Sem internet — tente de novo';return'Erro: '+m};
 const hora=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const setSync=t=>{$('sync').textContent=t};
 const cache=()=>{try{localStorage.setItem('papel_estado',JSON.stringify(S))}catch(e){}};
-const senhaGuardada=()=>{try{return localStorage.getItem('papel_senha')||''}catch(e){return''}};
+const pendente=v=>{try{if(v===undefined)return localStorage.getItem('papel_pendente')==='1';if(v)localStorage.setItem('papel_pendente','1');else localStorage.removeItem('papel_pendente')}catch(e){return false}};
 let Q={};try{Q=JSON.parse(localStorage.getItem('papel_qtd')||'{}')}catch(e){}
 let filtro='Todos',busca='';
 const $=id=>document.getElementById(id);
@@ -257,38 +269,66 @@ function lerCfg(){
 }
 
 function show(v){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='itens')renderLista();if(v==='orc')renderOrc();if(v==='cfg'){renderCfg();renderSenha()}$('verOrc').style.display=v==='orc'?'none':'';scrollTo(0,0)}
+  if(v==='itens')renderLista();if(v==='orc')renderOrc();if(v==='cfg'){renderCfg();renderConta()}$('verOrc').style.display=v==='orc'?'none':'';scrollTo(0,0)}
 
 function setQ(id,q){q=Math.max(0,Math.min(99999,Math.floor(q)||0));if(q)Q[id]=q;else delete Q[id];saveQ()}
 
-function senhaAtual(){return $('senha').value||senhaGuardada()}
-function renderSenha(){$('senhaLbl').textContent=temSenha?'Senha':'Crie uma senha (mínimo 4 caracteres)';$('senhaInfo').textContent=temSenha?'Necessária para salvar alterações na nuvem.':'Primeiro acesso: a senha que você criar aqui será pedida nas próximas alterações.';if(!$('senha').value)$('senha').value=senhaGuardada()}
+function renderConta(){const on=!!user;$('logado').hidden=!on;$('deslogado').hidden=on;if(on)$('contaEmail').textContent=user.email||''}
+function semConta(){setSync(pendente()?'📱 Alterações salvas só neste aparelho · entre na conta em Ajustes':'📱 Sem conta conectada · entre em Ajustes para sincronizar')}
+async function enviarNuvem(d){
+  const {data,error}=await sb.from('papelaria_dados').upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()}).select('updated_at').single();
+  if(error)throw error;
+  await sb.from('papelaria_backups').insert({user_id:user.id,data:d});
+  pendente(false);setSync('☁️ Sincronizado · '+hora(data.updated_at));return data.updated_at}
+let carregando=false;
 async function carregar(){
-  try{const r=await rpc('papelaria_get');temSenha=!!(r&&r.tem_senha);
-    if(r&&r.data&&r.data.cats){S=r.data;cache();setSync('☁️ Sincronizado · atualizado em '+hora(r.updated_at))}else setSync('☁️ Conectado · tabela padrão (ainda não salva)');
-    renderAtual()}
-  catch(e){setSync('📴 Sem conexão · usando cópia deste aparelho')}
+  if(carregando)return;carregando=true;
+  try{
+    if(!sb){setSync('📴 Sem conexão · usando cópia deste aparelho');return}
+    const {data:{session}}=await sb.auth.getSession();user=session?session.user:null;renderConta();
+    if(!user){semConta();return}
+    if(pendente()){try{await enviarNuvem(S)}catch(e){setSync('📴 Sem conexão · alterações aguardando envio')}return}
+    const {data,error}=await sb.from('papelaria_dados').select('data,updated_at').maybeSingle();
+    if(error)throw error;
+    if(data&&data.data&&data.data.cats){S=data.data;cache();setSync('☁️ Sincronizado · '+hora(data.updated_at));renderAtual()}
+    else await enviarNuvem(S);
+  }catch(e){setSync('📴 Sem conexão · usando cópia deste aparelho')}
+  finally{carregando=false}
 }
-function renderAtual(){const v=document.querySelector('.tabs button.on').dataset.v;if(v==='cfg'){renderCfg();renderSenha()}else if(v==='orc')renderOrc();else renderLista()}
-async function enviar(data,msgOk){
-  const senha=senhaAtual();if(!senha){toast(temSenha?'Digite a senha':'Crie uma senha');$('senha').focus();return false}
+function renderAtual(){$('lojaNome').textContent=S.loja||'Papelaria';const v=document.querySelector('.tabs button.on').dataset.v;if(v==='cfg')renderCfg();else if(v==='orc')renderOrc();else renderLista()}
+async function guardar(d,msgOk){
+  S=d;cache();
+  if(!user){pendente(true);semConta();$('salvoInfo').textContent='Salvo neste aparelho. Entre na conta para salvar na nuvem.';toast('Salvo neste aparelho ✓');return true}
   const b=$('salvar');b.disabled=true;b.textContent='Salvando…';
-  try{const t=await rpc('papelaria_salvar',{p_senha:senha,p_data:data});S=data;cache();temSenha=true;
-    try{if($('lembrar').checked)localStorage.setItem('papel_senha',senha);else localStorage.removeItem('papel_senha')}catch(e){}
-    setSync('☁️ Sincronizado · atualizado em '+hora(t));$('salvoInfo').textContent='Salvo na nuvem em '+hora(t)+'.';toast(msgOk||'Salvo na nuvem ✓');return true}
-  catch(e){const m=erroTxt(e);toast(m);if(m==='Senha incorreta'){try{localStorage.removeItem('papel_senha')}catch(_){}}$('salvoInfo').textContent=m;return false}
+  try{const t=await enviarNuvem(d);$('salvoInfo').textContent='Salvo na nuvem em '+hora(t)+'.';toast(msgOk||'Salvo na nuvem ✓')}
+  catch(e){pendente(true);setSync('📴 Sem conexão · alterações aguardando envio');$('salvoInfo').textContent='Sem internet: salvo neste aparelho, envia sozinho quando voltar a conexão.';toast('Salvo neste aparelho ✓')}
   finally{b.disabled=false;b.textContent='Salvar alterações'}
-}
-async function salvar(){lerCfg();if(await enviar(JSON.parse(JSON.stringify(S))))renderCfg()}
+  return true}
+async function salvar(){lerCfg();await guardar(JSON.parse(JSON.stringify(S)));renderCfg()}
 function baixar(){lerCfg();const d=new Date(),nome=`backup-papelaria-${d.toISOString().slice(0,10)}.json`;
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup baixado ✓')}
-async function restaurarDados(d,origem){if(!d||!Array.isArray(d.cats)){toast('Arquivo de backup inválido');return}
-  const ok=await enviar(d,'Backup restaurado ✓');if(ok){renderCfg();$('nuvem').innerHTML=''}else{toast('Não restaurado: '+($('salvoInfo').textContent||''))}}
-async function verNuvem(){const senha=senhaAtual();if(!senha){toast('Digite a senha primeiro');$('senha').focus();return}
+async function restaurarDados(d){if(!d||!Array.isArray(d.cats)){toast('Arquivo de backup inválido');return}
+  await guardar(d,'Backup restaurado ✓');renderCfg();$('nuvem').innerHTML=''}
+async function verNuvem(){if(!user){toast('Entre na sua conta primeiro');$('email').focus();return}
   $('nuvem').innerHTML='<p class="note">Carregando…</p>';
-  try{const l=await rpc('papelaria_backups_listar',{p_senha:senha});
-    $('nuvem').innerHTML=l&&l.length?'<div style="margin-top:10px">'+l.map(b=>`<div class="bk"><span>${hora(b.criado_em)} · ${b.servicos} serviços</span><button class="btn sm ghost" data-bk="${b.id}">Restaurar</button></div>`).join('')+'</div>':'<p class="note">Nenhum backup ainda. Salve uma vez para criar o primeiro.</p>'}
-  catch(e){$('nuvem').innerHTML='<p class="note">'+esc(erroTxt(e))+'</p>'}}
+  const {data,error}=await sb.from('papelaria_backups').select('id,criado_em,data').order('id',{ascending:false}).limit(20);
+  if(error){$('nuvem').innerHTML='<p class="note">'+esc(erroTxt(error))+'</p>';return}
+  bkCache=data||[];
+  $('nuvem').innerHTML=bkCache.length?'<div style="margin-top:10px">'+bkCache.map(b=>`<div class="bk"><span>${hora(b.criado_em)} · ${b.data.cats.reduce((a,c)=>a+c.i.length,0)} serviços</span><button class="btn sm ghost" data-bk="${b.id}">Restaurar</button></div>`).join('')+'</div>':'<p class="note">Nenhum backup ainda. Salve uma vez para criar o primeiro.</p>'}
+const info=t=>{$('contaInfo').textContent=t||''};
+async function entrar(e){e&&e.preventDefault();const email=$('email').value.trim(),password=$('senha').value;if(!email||!password){toast('Digite e-mail e senha');return}
+  if(!sb){toast('Sem internet — tente de novo');return}
+  const b=$('entrar');b.disabled=true;b.textContent='Entrando…';info('');
+  try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;$('senha').value='';renderConta();toast('Conta conectada ✓');await carregar();renderCfg()}
+  catch(err){info(erroTxt(err));toast(erroTxt(err))}finally{b.disabled=false;b.textContent='Entrar'}}
+async function criar(){const email=$('email').value.trim(),password=$('senha').value;if(!email||!password){toast('Digite e-mail e uma senha');return}
+  if(password.length<6){toast('A senha precisa ter pelo menos 6 caracteres');return}
+  try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;
+    if(data.session){user=data.user;renderConta();toast('Conta criada ✓');await carregar()}else info('Conta criada! Abra o e-mail que enviamos para '+email+', toque no link de confirmação e depois volte aqui e toque em Entrar.')}
+  catch(err){info(erroTxt(err));toast(erroTxt(err))}}
+async function esqueci(){const email=$('email').value.trim();if(!email){toast('Digite seu e-mail primeiro');$('email').focus();return}
+  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;info('Enviamos um link para '+email+'. Abra o link neste aparelho para criar uma nova senha.')}
+  catch(err){info(erroTxt(err))}}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 $('verOrc').addEventListener('click',()=>show('orc'));
 $('q').addEventListener('input',e=>{busca=e.target.value;renderLista()});
@@ -316,9 +356,18 @@ $('arq').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
 $('verNuvem').addEventListener('click',verNuvem);
 $('nuvem').addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;
   if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?';return}
-  try{const d=await rpc('papelaria_backup_obter',{p_senha:senhaAtual(),p_id:+b.dataset.bk});await restaurarDados(d)}catch(err){toast(erroTxt(err))}});
-$('trocar').addEventListener('click',async()=>{const n=$('novaSenha').value;if(n.length<4){toast('A nova senha precisa ter pelo menos 4 caracteres');return}
-  try{await rpc('papelaria_trocar_senha',{p_atual:senhaAtual(),p_nova:n});temSenha=true;$('senha').value=n;$('novaSenha').value='';try{if($('lembrar').checked)localStorage.setItem('papel_senha',n)}catch(_){}renderSenha();toast('Senha trocada ✓')}catch(err){toast(erroTxt(err))}});
+  try{const it=bkCache.find(x=>x.id===+b.dataset.bk);await restaurarDados(it&&it.data)}catch(err){toast(erroTxt(err))}});
+$('deslogado').addEventListener('submit',entrar);
+$('criar').addEventListener('click',criar);
+$('esqueci').addEventListener('click',esqueci);
+$('sair').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}user=null;renderConta();semConta();toast('Você saiu da conta')});
+$('definirSenha').addEventListener('click',async()=>{const p=$('novaSenha').value;if(p.length<6){toast('A senha precisa ter pelo menos 6 caracteres');return}
+  const {error}=await sb.auth.updateUser({password:p});if(error){toast(erroTxt(error));return}$('novaSenha').value='';$('novaSenhaBox').hidden=true;toast('Nova senha salva ✓');info('')});
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{user=session?session.user:null;renderConta();
+  if(ev==='PASSWORD_RECOVERY'){$('novaSenhaBox').hidden=false;show('cfg');info('Digite sua nova senha abaixo.')}
+  if(ev==='SIGNED_OUT')semConta()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)carregar()});
+addEventListener('online',()=>{if(user)carregar()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 carregar();
 renderLista();
