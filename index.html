@@ -149,6 +149,8 @@ th{font-size:13px;color:var(--mut)}
       <input id="cTit" class="f" placeholder="Nome que aparece no Pix">
       <label for="cBanco">Banco (opcional)</label>
       <input id="cBanco" class="f">
+      <label for="cInsta">Instagram (só o nome de usuário, sem @)</label>
+      <input id="cInsta" class="f" autocapitalize="off" autocorrect="off" placeholder="ajh_design.grafico">
     </div>
     <div class="card" style="padding:16px 0">
       <h2 style="font-size:22px;padding:0 16px">Serviços e preços</h2>
@@ -232,6 +234,7 @@ function renderLista(){
 }
 function renderBar(){const t=totais();$('tot').textContent=brl(t.tot);$('qtdInfo').textContent=t.qtd?`${t.e.length} serviço(s) · ${t.qtd} unid.`:'Nenhum item'}
 
+const insta=()=>S.insta===undefined?'ajh_design.grafico':S.insta;
 function mensagem(){
   const t=totais(),cli=$('cli').value.trim();
   let m=`*${S.loja||'Papelaria'}* — Orçamento\n`;
@@ -241,6 +244,7 @@ function mensagem(){
   m+=`\n\n*TOTAL: ${brl(t.tot)}*`;
   if(S.pix){m+=`\n\n💳 *Pagamento via Pix*\nChave: ${S.pix}`;if(S.titular)m+=`\nNome: ${S.titular}`;if(S.banco)m+=`\nBanco: ${S.banco}`}
   m+='\n\nObrigada pela preferência! 💕';
+  const ig=insta();if(ig)m+=`\n\n📸 *Siga a gente no Instagram:* @${ig}\nhttps://www.instagram.com/${ig}\nCompartilhe com os amigos e marque a gente quando postar seus mimos! 🥰`;
   return m;
 }
 function waLink(){let tel=$('tel').value.replace(/\D/g,'');if(tel&&tel.length<=11)tel='55'+tel;return`https://wa.me/${tel}?text=${encodeURIComponent(mensagem())}`}
@@ -256,13 +260,13 @@ function renderOrc(){
 }
 
 function renderCfg(){
-  $('cLoja').value=S.loja||'';$('cPix').value=S.pix||'';$('cTit').value=S.titular||'';$('cBanco').value=S.banco||'';
+  $('cLoja').value=S.loja||'';$('cPix').value=S.pix||'';$('cTit').value=S.titular||'';$('cBanco').value=S.banco||'';$('cInsta').value=insta();
   $('editor').innerHTML=S.cats.map((c,ci)=>`<div class="cat" style="margin:12px 10px;border:1px solid var(--line)"><div class="ed" style="border-top:0"><input data-cn="${ci}" value="${esc(c.n)}" style="font-weight:800;color:var(--rasp)" aria-label="Nome do grupo"><span class="note" style="text-align:center">grupo</span><button class="del" data-dc="${ci}" aria-label="Apagar grupo">✕</button></div>
   ${c.i.map((it,ii)=>`<div class="ed"><input data-en="${ci}-${ii}" value="${esc(it[1])}" aria-label="Nome do serviço"><input data-ep="${ci}-${ii}" inputmode="decimal" value="${it[2].toFixed(2).replace('.',',')}" aria-label="Preço"><button class="del" data-di="${ci}-${ii}" aria-label="Apagar serviço">✕</button></div>`).join('')}
   <div class="add"><input data-an="${ci}" placeholder="Novo serviço" aria-label="Nome do novo serviço"><input data-ap="${ci}" inputmode="decimal" placeholder="Preço" aria-label="Preço do novo serviço"><button class="btn sm" data-add="${ci}">+ Adicionar</button></div></div>`).join('');
 }
 function lerCfg(){
-  S.loja=$('cLoja').value.trim()||'Papelaria';S.pix=$('cPix').value.trim();S.titular=$('cTit').value.trim();S.banco=$('cBanco').value.trim();
+  S.loja=$('cLoja').value.trim()||'Papelaria';S.pix=$('cPix').value.trim();S.titular=$('cTit').value.trim();S.banco=$('cBanco').value.trim();S.insta=$('cInsta').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?].*$/,'');
   document.querySelectorAll('[data-cn]').forEach(el=>S.cats[+el.dataset.cn].n=el.value.trim()||'Sem nome');
   document.querySelectorAll('[data-en]').forEach(el=>{const[a,b]=el.dataset.en.split('-');S.cats[a].i[b][1]=el.value.trim()||'Sem nome'});
   document.querySelectorAll('[data-ep]').forEach(el=>{const[a,b]=el.dataset.ep.split('-');S.cats[a].i[b][2]=num(el.value)});
