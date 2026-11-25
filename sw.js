@@ -1,4 +1,4 @@
-const C='orcamento-v2';
+const C='orcamento-v3';
 const FILES=['/','/index.html','/manifest.json','/icon-192.png'];
 const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES).then(()=>c.add(CDN).catch(()=>{}))));self.skipWaiting()});
