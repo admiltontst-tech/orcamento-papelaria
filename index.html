@@ -108,9 +108,12 @@ dialog::backdrop{background:rgba(20,10,15,.5)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 textarea.f{min-height:70px;resize:vertical}
 .itl{font-size:14px;margin:6px 0 0;padding:0;list-style:none}.itl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ed{grid-template-columns:44px minmax(0,1fr) 96px 40px}
+.foto{width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
 .linkbox{word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:420px){.ed,.add{grid-template-columns:minmax(0,1fr) 84px 40px}.add .btn{grid-column:1/-1}}
+@media(max-width:420px){.ed{grid-template-columns:44px minmax(0,1fr) 76px 40px}.add{grid-template-columns:minmax(0,1fr) 84px 40px}.add .btn{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -191,9 +194,18 @@ textarea.f{min-height:70px;resize:vertical}
       <label for="cInsta">Instagram (só o nome de usuário, sem @)</label>
       <input id="cInsta" class="f" autocapitalize="off" autocorrect="off" placeholder="ajh_design.grafico">
     </div>
+    <div class="card">
+      <h2 style="font-size:22px">Catálogo online</h2>
+      <p class="note">Um link com os serviços, fotos e preços para o cliente escolher e mandar o pedido no WhatsApp. O Pix não aparece no catálogo.</p>
+      <label for="cWhats">WhatsApp que recebe os pedidos</label>
+      <input id="cWhats" class="f" inputmode="tel" placeholder="(85) 99999-9999">
+      <label class="chk"><input type="checkbox" id="cCat"> Catálogo ligado</label>
+      <div id="catLink"></div>
+    </div>
     <div class="card" style="padding:16px 0">
       <h2 style="font-size:22px;padding:0 16px">Serviços e preços</h2>
-      <p class="note" style="padding:0 16px">Altere nomes e preços, apague com ✕ ou adicione serviços novos no fim de cada grupo.</p>
+      <p class="note" style="padding:0 16px">Altere nomes e preços, apague com ✕ ou adicione serviços novos no fim de cada grupo. Toque na imagem para trocar pela foto do produto.</p>
+      <input type="file" id="fotoArq" accept="image/*" hidden>
       <div id="editor"></div>
       <div class="add" style="margin-top:8px">
         <input id="novaCat" placeholder="Nome de um grupo novo" aria-label="Nome de um grupo novo">
@@ -299,13 +311,13 @@ function renderOrc(){
 }
 
 function renderCfg(){
-  $('cLoja').value=S.loja||'';$('cPix').value=S.pix||'';$('cTit').value=S.titular||'';$('cBanco').value=S.banco||'';$('cInsta').value=insta();
-  $('editor').innerHTML=S.cats.map((c,ci)=>`<div class="cat" style="margin:12px 10px;border:1px solid var(--line)"><div class="ed" style="border-top:0"><input data-cn="${ci}" value="${esc(c.n)}" style="font-weight:800;color:var(--rasp)" aria-label="Nome do grupo"><span class="note" style="text-align:center">grupo</span><button class="del" data-dc="${ci}" aria-label="Apagar grupo">✕</button></div>
-  ${c.i.map((it,ii)=>`<div class="ed"><input data-en="${ci}-${ii}" value="${esc(it[1])}" aria-label="Nome do serviço"><input data-ep="${ci}-${ii}" inputmode="decimal" value="${it[2].toFixed(2).replace('.',',')}" aria-label="Preço"><button class="del" data-di="${ci}-${ii}" aria-label="Apagar serviço">✕</button></div>`).join('')}
+  $('cLoja').value=S.loja||'';$('cPix').value=S.pix||'';$('cTit').value=S.titular||'';$('cBanco').value=S.banco||'';$('cInsta').value=insta();$('cWhats').value=S.whats||'';$('cCat').checked=S.catalogo!==false;renderCatLink();
+  $('editor').innerHTML=S.cats.map((c,ci)=>`<div class="cat" style="margin:12px 10px;border:1px solid var(--line)"><div class="ed" style="border-top:0"><span></span><input data-cn="${ci}" value="${esc(c.n)}" style="font-weight:800;color:var(--rasp)" aria-label="Nome do grupo"><span class="note" style="text-align:center">grupo</span><button class="del" data-dc="${ci}" aria-label="Apagar grupo">✕</button></div>
+  ${c.i.map((it,ii)=>`<div class="ed"><button class="foto" data-fo="${ci}-${ii}" aria-label="Trocar foto de ${esc(it[1])}"><img src="${esc(fotoDe(it,c.n))}" alt=""></button><input data-en="${ci}-${ii}" value="${esc(it[1])}" aria-label="Nome do serviço"><input data-ep="${ci}-${ii}" inputmode="decimal" value="${it[2].toFixed(2).replace('.',',')}" aria-label="Preço"><button class="del" data-di="${ci}-${ii}" aria-label="Apagar serviço">✕</button></div>`).join('')}
   <div class="add"><input data-an="${ci}" placeholder="Novo serviço" aria-label="Nome do novo serviço"><input data-ap="${ci}" inputmode="decimal" placeholder="Preço" aria-label="Preço do novo serviço"><button class="btn sm" data-add="${ci}">+ Adicionar</button></div></div>`).join('');
 }
 function lerCfg(){
-  S.loja=$('cLoja').value.trim()||'Papelaria';S.pix=$('cPix').value.trim();S.titular=$('cTit').value.trim();S.banco=$('cBanco').value.trim();S.insta=$('cInsta').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?].*$/,'');
+  S.loja=$('cLoja').value.trim()||'Papelaria';S.pix=$('cPix').value.trim();S.titular=$('cTit').value.trim();S.banco=$('cBanco').value.trim();S.whats=$('cWhats').value.trim();S.catalogo=$('cCat').checked;S.insta=$('cInsta').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?].*$/,'');
   document.querySelectorAll('[data-cn]').forEach(el=>S.cats[+el.dataset.cn].n=el.value.trim()||'Sem nome');
   document.querySelectorAll('[data-en]').forEach(el=>{const[a,b]=el.dataset.en.split('-');S.cats[a].i[b][1]=el.value.trim()||'Sem nome'});
   document.querySelectorAll('[data-ep]').forEach(el=>{const[a,b]=el.dataset.ep.split('-');S.cats[a].i[b][2]=num(el.value)});
@@ -433,7 +445,27 @@ function show(v){document.querySelectorAll('.tabs button').forEach(b=>b.classLis
 
 function setQ(id,q){q=Math.max(0,Math.min(99999,Math.floor(q)||0));if(q)Q[id]=q;else delete Q[id];saveQ()}
 
-function renderConta(){const on=!!user;$('logado').hidden=!on;$('deslogado').hidden=on;if(on)$('contaEmail').textContent=user.email||''}
+function renderConta(){const on=!!user;$('logado').hidden=!on;$('deslogado').hidden=on;if(on)$('contaEmail').textContent=user.email||'';renderCatLink()}
+function ilustra(nm,cat){const n=nm.toLowerCase(),t=(cat+' '+nm).toLowerCase();
+  const f=n.includes('doce')?'caixa-doce':n.includes('caixinha')?'caixinha':/sacol|embalagem/.test(n)?'sacola':/personaliza|tag/.test(t)?'tag':t.includes('pega e monte')?'kit-pega':/kit|festa/.test(t)?'kit-mesa':/natal|mimo/.test(t)?'mimo-natal':t.includes('display')?'display':t.includes('calend')?'calendario':/plastifica|cpf|rg\b/.test(t)?'plastif':'papel';
+  return '/img/'+f+'.svg'}
+const fotoDe=(it,cat)=>(S.fotos&&S.fotos[it[0]])||ilustra(it[1],cat);
+const catUrl=()=>user?location.origin+'/catalogo.html?l='+user.id:'';
+function renderCatLink(){const el=$('catLink');if(!el)return;
+  if(!user){el.innerHTML='<p class="note">Entre na conta (acima) para gerar o link do catálogo.</p>';return}
+  const u=catUrl(),txt='Confira nosso catálogo e faça seu pedido 💕\n'+u;
+  el.innerHTML=`<div class="linkbox">${esc(u)}</div>${S.whats?'':'<p class="note" style="color:var(--rasp)">Coloque o WhatsApp acima e toque em Salvar para receber os pedidos.</p>'}
+  <div class="row"><button class="btn sm" id="catCopiar" type="button">Copiar link</button><a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir catálogo</a><a class="btn sm wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Mandar no WhatsApp</a></div>
+  <p class="note">Mudou preço ou foto? Toque em <b>Salvar alterações</b> e o catálogo atualiza.</p>`}
+let fotoAlvo=null;
+function reduzir(file){return new Promise((ok,err)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const m=600,r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?ok(b):err(new Error('imagem')),'image/jpeg',.82)};img.onerror=()=>err(new Error('Não consegui abrir essa imagem'));img.src=url})}
+async function enviarFoto(file){const [a,b]=fotoAlvo.split('-');const it=S.cats[a]&&S.cats[a].i[b];if(!it)return;
+  toast('Enviando foto…');
+  try{const blob=await reduzir(file);const path=`${user.id}/${it[0]}-${Date.now().toString(36)}.jpg`;
+    const {error}=await sb.storage.from('papelaria-fotos').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;
+    const url=sb.storage.from('papelaria-fotos').getPublicUrl(path).data.publicUrl;
+    lerCfg();S.fotos=S.fotos||{};S.fotos[it[0]]=url;renderCfg();toast('Foto pronta — toque em Salvar')}
+  catch(e){toast(erroTxt(e))}}
 function semConta(){setSync(pendente()?'📱 Alterações salvas só neste aparelho · entre na conta em Ajustes':'📱 Sem conta conectada · entre em Ajustes para sincronizar')}
 async function enviarNuvem(d){
   const {data,error}=await sb.from('papelaria_dados').upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()}).select('updated_at').single();
@@ -504,7 +536,9 @@ $('resumo').addEventListener('click',async e=>{
   if(e.target.id==='copiar'){try{await navigator.clipboard.writeText(mensagem());registrarOrc('Texto copiado · salvo em Clientes ✓')}catch(err){toast('Não foi possível copiar')}}
   if(e.target.id==='limpar'){Q={};saveQ();orcId=null;ls('papel_orc_id',null);$('cli').value='';$('tel').value='';$('desc').value='';renderBar();renderOrc();toast('Pronto para um novo orçamento')}
 });
-$('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lerCfg();
+$('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fo){if(!user){toast('Entre na conta para enviar fotos');return}fotoAlvo=b.dataset.fo;$('fotoArq').click();return}
+  lerCfg();
   if(b.dataset.add){const ci=+b.dataset.add,n=document.querySelector(`[data-an="${ci}"]`).value.trim(),p=num(document.querySelector(`[data-ap="${ci}"]`).value);
     if(!n){toast('Digite o nome do serviço');return}S.cats[ci].i.push(['x'+Date.now().toString(36),n,p]);renderCfg();toast('Adicionado — toque em Salvar')}
   if(b.dataset.di){const[a,i]=b.dataset.di.split('-');const it=S.cats[a].i[i];if(b.dataset.ok){S.cats[a].i.splice(i,1);delete Q[it[0]];saveQ();renderCfg();toast('Apagado — toque em Salvar')}else{b.dataset.ok=1;b.textContent='?';b.style.background='var(--rasp)';b.style.color='#fff';toast('Toque de novo para apagar')}}
@@ -512,6 +546,8 @@ $('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 });
 $('addCat').addEventListener('click',()=>{lerCfg();const n=$('novaCat').value.trim();if(!n){toast('Digite o nome do grupo');return}S.cats.push({n,i:[]});$('novaCat').value='';renderCfg();toast('Grupo criado — adicione serviços nele')});
 $('salvar').addEventListener('click',salvar);
+$('fotoArq').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f&&fotoAlvo)enviarFoto(f)});
+$('catLink').addEventListener('click',async e=>{if(e.target.id!=='catCopiar')return;try{await navigator.clipboard.writeText(catUrl());toast('Link copiado ✓')}catch(err){toast('Não foi possível copiar')}});
 $('baixar').addEventListener('click',baixar);
 $('restArq').addEventListener('click',()=>$('arq').click());
 $('arq').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());await restaurarDados(d)}catch(err){toast('Arquivo de backup inválido')}});
