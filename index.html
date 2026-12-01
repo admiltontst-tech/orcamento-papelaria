@@ -23,6 +23,8 @@ LAYOUT: cabeçalho framboesa com abas, categorias em blocos, barra de total fixa
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#1a1216);--card:light-dark(#fff,#261b20);--ink:light-dark(#2a1a21,#f6ecef);--mut:light-dark(#7d6670,#bfa8b2);--line:light-dark(#efe3e7,#3a2a31);--rasp:#e4007c;--rasp2:light-dark(#fde4f1,#4a1532);--cy:#00a0e3;--yel:#ffe500;--grn:#1fa855}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body,button,a,input,select,label{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
 h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
 header{background:#fff;color:#111;padding:14px max(4vw,14px) 0;position:relative}
