@@ -436,7 +436,7 @@ async function criar(){const email=$('email').value.trim(),password=$('senha').v
 async function esqueci(){const email=$('email').value.trim();if(!email){toast('Digite seu e-mail primeiro');$('email').focus();return}
   try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;info('Enviamos um link para '+email+'. Abra o link neste aparelho para criar uma nova senha.')}
   catch(err){info(erroTxt(err))}}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='ped'){pedAberto=null;pedFinal=false;novoForm=false}show(b.dataset.v)});
 $('verOrc').addEventListener('click',()=>{const a=pedAtivo();if(!a){show('orc');return}
   if(addAoPedido(a)){toast('Adicionado ao pedido de '+a.cliente+' ✓');setAtivo(null);pedAberto=a.id;pedFinal=false;renderLista();show('ped')}});
 $('ativoAviso').addEventListener('click',e=>{if(e.target.id==='cancAtivo'){setAtivo(null);renderBar()}});
