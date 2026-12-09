@@ -552,7 +552,7 @@ function ilustra(nm,cat){const n=nm.toLowerCase(),t=(cat+' '+nm).toLowerCase();
   const f=n.includes('doce')?'caixa-doce':n.includes('caixinha')?'caixinha':/sacol|embalagem/.test(n)?'sacola':/personaliza|tag/.test(t)?'tag':t.includes('pega e monte')?'kit-pega':/kit|festa/.test(t)?'kit-mesa':/natal|mimo/.test(t)?'mimo-natal':t.includes('display')?'display':t.includes('calend')?'calendario':/plastifica|cpf|rg\b/.test(t)?'plastif':'papel';
   return '/img/'+f+'.svg'}
 const fotoDe=(it,cat)=>(S.fotos&&S.fotos[it[0]])||ilustra(it[1],cat);
-const catUrl=()=>user?location.origin+'/catalogo.html?l='+user.id:'';
+const catUrl=()=>!user?'':user.id==='0467136d-1a04-4c4c-9ab1-299828bbaaa1'?'https://ajh-catalogo.vercel.app':location.origin+'/catalogo.html?l='+user.id;
 function renderCatOrc(){const el=$('catOrc');if(!el)return;
   if(!user){el.innerHTML='<div class="card" style="padding:12px 16px"><b>Catálogo para clientes</b><p class="note" style="margin:4px 0 0">Entre na conta em Ajustes para ver o link do catálogo.</p></div>';return}
   if(S.catalogo===false){el.innerHTML='';return}

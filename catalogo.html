@@ -99,7 +99,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function ilustra(nm,cat){const n=nm.toLowerCase(),t=(cat+' '+nm).toLowerCase();
   const f=n.includes('doce')?'caixa-doce':n.includes('caixinha')?'caixinha':/sacol|embalagem/.test(n)?'sacola':/personaliza|tag/.test(t)?'tag':t.includes('pega e monte')?'kit-pega':/kit|festa/.test(t)?'kit-mesa':/natal|mimo/.test(t)?'mimo-natal':t.includes('display')?'display':t.includes('calend')?'calendario':/plastifica|cpf|rg\b/.test(t)?'plastif':'papel';
   return '/img/'+f+'.svg'}
-const lojaId=new URLSearchParams(location.search).get('l');
+const lojaId=new URLSearchParams(location.search).get('l')||'0467136d-1a04-4c4c-9ab1-299828bbaaa1';
 let D=null,Q={},filtro='Todos',busca='';
 const todos=()=>D.cats.flatMap(c=>c.i);
 function esc2(){return todos().filter(it=>Q[it[0]]).map(it=>({nm:it[1],p:it[2],q:Q[it[0]],sub:it[2]*Q[it[0]]}))}
